@@ -6,6 +6,17 @@
     "check": "pnpm -r check",
     "test": "pnpm -r test",
     "build": "pnpm -r build",
-    "demo": "pnpm --filter kubi-sdk build && pnpm --filter kubi-sdk exec tsx ../../tool/serve-demo.ts"
+    "demo": "pnpm --filter kubi-sdk build && pnpm --filter kubi-sdk exec tsx ../../tool/serve-demo.ts",
+    "build:editor": "pnpm --filter kubi-sdk exec tsx ../../tool/build-editor.ts"
+  },
+  "devDependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.3",
+    "@lezer/highlight": "1.2.5",
+    "codemirror": "6.0.2",
+    "esbuild": "0.28.2"
   }
 }

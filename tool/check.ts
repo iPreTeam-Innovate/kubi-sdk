@@ -7,8 +7,10 @@
  *   2. テスト        vitest run
  *   3. 層の分離      engine / protocol / kubi.ts / types.ts が DOM・Web Bluetooth に触れていない
  *   4. JSDoc         公開面（src/kubi.ts）の public メンバーに説明がある
+ *   5. examples の安全  examples/ のページ（利用者が書き換えたコードを実行する）の守りが外れていない
  */
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
@@ -93,9 +95,68 @@ function checkJsDoc(): boolean {
   return ok;
 }
 
+/**
+ * examples/ のページは、利用者がエディタで書き換えたコードを実行する。
+ * 守りは 3 つ: 画面へは文字としてだけ書く・コードの入口はエディタだけ・CSP で外への通信と eval を止める。
+ * そのどれかを外す書き方が入ったら落とす。束ねたエディタ（vendor/）は見ない。
+ */
+function checkExamples(): boolean {
+  const dir = join(cwd, '../../examples');
+  const files = readdirSync(dir).filter((f) => f.endsWith('.js') || f.endsWith('.html'));
+  let ok = true;
+  const fail = (file: string, message: string): void => {
+    process.stdout.write(`  examples/${file}: ${message}\n`);
+    ok = false;
+  };
+
+  // 1. HTML として書き出す API と、文字列を評価する API
+  const everywhere = [/\binnerHTML\b/, /\bouterHTML\b/, /\binsertAdjacentHTML\b/, /\bdocument\.write\b/, /\bsrcdoc\b/, /\beval\s*\(/, /\bnew Function\b/];
+  // 2. コードが入る別の道（ページを組み立てる run.js だけ）
+  const inRunner = [/\blocation\.(?:search|hash|href)\b/, /\blocalStorage\b/, /\bsessionStorage\b/, /\bpostMessage\b/, /\bBroadcastChannel\b/];
+  for (const f of files) {
+    const text = readFileSync(join(dir, f), 'utf8');
+    for (const re of f === 'run.js' ? [...everywhere, ...inRunner] : everywhere) {
+      const m = re.exec(text);
+      if (m) fail(f, `"${m[0]}" は使えない（examples の守りを外す）`);
+    }
+  }
+
+  // 3. CSP と importmap
+  const html = readFileSync(join(dir, 'index.html'), 'utf8');
+  const csp = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(html)?.[1];
+  const importmap = /<script type="importmap">([\s\S]*?)<\/script>/.exec(html)?.[1];
+  if (csp === undefined) {
+    fail('index.html', 'CSP の <meta> が無い');
+  } else {
+    const directives = new Map<string, string[]>();
+    for (const part of csp.split(';')) {
+      const [name, ...values] = part.trim().split(/\s+/);
+      if (name) directives.set(name, values);
+    }
+    const expectSelfOnly = (name: string, allowed: string[]): void => {
+      const values = directives.get(name);
+      if (values === undefined) return fail('index.html', `CSP に ${name} が無い`);
+      for (const v of values) if (!allowed.includes(v) && !v.startsWith("'sha256-")) fail('index.html', `CSP の ${name} に ${v} がある`);
+    };
+    if (directives.get('default-src')?.join(' ') !== "'none'") fail('index.html', "CSP の default-src は 'none'");
+    expectSelfOnly('script-src', ["'self'", 'blob:']);
+    expectSelfOnly('connect-src', ["'self'"]);
+    expectSelfOnly('img-src', ["'self'", 'data:']);
+    if (importmap === undefined) {
+      fail('index.html', 'importmap が無い');
+    } else {
+      const hash = `'sha256-${createHash('sha256').update(importmap, 'utf8').digest('base64')}'`;
+      if (!(directives.get('script-src') ?? []).includes(hash)) fail('index.html', `importmap のハッシュが CSP と合わない。script-src に ${hash} を書く`);
+    }
+  }
+  if (ok) process.stdout.write(`  ${files.length} files ok\n`);
+  return ok;
+}
+
 step('typecheck', () => run('pnpm', ['exec', 'tsc', '--noEmit']));
 step('test', () => run('pnpm', ['exec', 'vitest', 'run']));
 step('isolation', checkIsolation);
 step('jsdoc', checkJsDoc);
+step('examples', checkExamples);
 
 process.stdout.write('\nall checks passed\n');

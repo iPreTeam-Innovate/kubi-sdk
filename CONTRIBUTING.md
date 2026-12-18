@@ -15,7 +15,7 @@ pnpm -r check
 pnpm build
 ```
 
-`pnpm -r check` runs, in order, the TypeScript type check, the test suite (vitest), a layer-isolation check and a JSDoc check. It stops at the first failure and exits non-zero. `pnpm build` produces `packages/js/dist/`.
+`pnpm -r check` runs, in order, the TypeScript type check, the test suite (vitest), a layer-isolation check, a JSDoc check and a check of the examples page. It stops at the first failure and exits non-zero. `pnpm build` produces `packages/js/dist/`.
 
 ## Layout
 
@@ -27,15 +27,17 @@ pnpm build
 | `packages/js/src/transport/` | The only code that touches `navigator.bluetooth` |
 | `packages/js/test/` | Tests, with a deterministic fake transport and servo in `test/fake/` |
 | `spec/vectors/protocol.json` | Byte-level reference vectors, language independent |
-| `examples/` | Sample code, one file per public member, and `index.html` that runs them |
+| `examples/` | Sample code, one file per public member, and `index.html` that lets you edit and run them |
+| `examples/vendor/` | The code editor used by the examples page (CodeMirror 6), bundled into one file. Generated; do not edit |
 | `demo/` | Demo and manual verification page, and a page that renders `docs/` |
-| `tool/` | `check.ts` (the checks above) and `serve-demo.ts` |
+| `tool/` | `check.ts` (the checks above), `serve-demo.ts`, and `editor-entry.ts` / `build-editor.ts` (the source and the bundler of `examples/vendor/editor.js`) |
 
 ## Rules the checks enforce
 
 - **Layer isolation.** `engine/`, `protocol/`, `kubi.ts` and `types.ts` must not reference the DOM or Web Bluetooth. Only `transport/` may. The check greps for the relevant identifiers.
 - **JSDoc on the public surface.** Every public member of `Kubi` needs a doc comment; your editor's hover is the day-to-day API documentation.
 - **One write in flight.** The engine never issues two GATT writes concurrently. The fake transport records overlapping writes and tests assert the list is empty.
+- **The examples page stays locked down.** `examples/index.html` runs code that the reader has edited, so it must only ever write text to the page (`textContent`, never `innerHTML`), take code from nowhere but the editors (not from the URL or from storage), and keep its Content Security Policy: no `unsafe-inline` or `unsafe-eval` for scripts, no connections to other origins. If you change the import map in `index.html`, the check prints the new hash to put in the policy.
 - **No speed of zero.** The servo treats a speed register of `0` as "no limit", so the library never writes it. The fake transport records any such write and tests assert there are none.
 
 ## Making a change
@@ -45,6 +47,16 @@ pnpm build
 3. Run `pnpm -r check` and `pnpm build`.
 4. If the change affects the protocol bytes, update `spec/vectors/protocol.json` as well; `test/vectors.test.ts` pins the implementation to it.
 5. Add a line under `[Unreleased]` in `CHANGELOG.md`.
+
+## Rebuilding the examples editor
+
+`examples/vendor/editor.js` is committed, so `pnpm demo` works without building it. Rebuild it only after changing `tool/editor-entry.ts` or the editor package versions in the root `package.json` (they are pinned to exact versions):
+
+```sh
+pnpm build:editor
+```
+
+This also regenerates `examples/vendor/LICENSE-codemirror.txt` from the bundled packages. Commit both files. The page loads nothing from other sites.
 
 ## Verifying on a real device
 

@@ -1,0 +1,48 @@
+/* examples/ のページのスタイル。色はここに集める（エディタの色分けも `tok-*` のクラスでここに書く）。 */
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  --accent: #36c;
+  --code-bg: #8881;
+  --bracket-bg: #8885;
+  --tok-keyword: #8250df;
+  --tok-string: #0a6b3d;
+  --tok-number: #0550ae;
+  --tok-comment: #6e7781;
+  --tok-property: #953800;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #7aa7ff;
+    --tok-keyword: #d2a8ff;
+    --tok-string: #7ee787;
+    --tok-number: #79c0ff;
+    --tok-comment: #8b949e;
+    --tok-property: #ffa657;
+  }
+}
+body { margin: 0; padding: 16px; max-width: 760px; margin-inline: auto; line-height: 1.6; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 28px 0 4px; }
+.muted { color: #777; font-size: 13px; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; background: Canvas; border-bottom: 1px solid #8884; }
+button { padding: 6px 12px; font: inherit; border-radius: 6px; border: 1px solid #8886; background: #8881; cursor: pointer; white-space: nowrap; }
+button.primary { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+button:disabled { opacity: 0.5; cursor: default; }
+section { border: 1px solid #8884; border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+section h3 { font-size: 14px; margin: 0 0 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+section h3 .side { display: flex; align-items: center; gap: 8px; font-family: system-ui, sans-serif; font-weight: 400; font-size: 12px; white-space: nowrap; }
+section h3 a { color: var(--accent); text-decoration: none; }
+.edited { color: #b35900; border: 1px solid currentColor; border-radius: 999px; padding: 0 8px; }
+.edited[hidden] { display: none; }
+pre { background: var(--code-bg); padding: 8px 10px; border-radius: 6px; font-size: 12.5px; line-height: 1.5; overflow: auto; margin: 0; }
+.run { display: flex; gap: 8px; align-items: flex-start; margin-top: 6px; }
+.run pre { flex: 1; min-height: 1.5em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.run pre.err { color: #c33; }
+
+/* エディタの色分け */
+.tok-keyword, .tok-operatorKeyword, .tok-modifier { color: var(--tok-keyword); }
+.tok-string, .tok-string2, .tok-regexp { color: var(--tok-string); }
+.tok-number, .tok-bool, .tok-atom, .tok-literal { color: var(--tok-number); }
+.tok-comment { color: var(--tok-comment); font-style: italic; }
+.tok-propertyName { color: var(--tok-property); }

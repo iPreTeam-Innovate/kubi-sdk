@@ -17,7 +17,15 @@ const types: Record<string, string> = {
   '.mjs': 'text/javascript; charset=utf-8',
   '.map': 'application/json',
   '.json': 'application/json',
-  '.css': 'text/css',
+  '.css': 'text/css; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+};
+
+/** 全応答に付ける。examples/ のページは利用者が書き換えたコードを実行するので、周りを固めておく。 */
+const headers = {
+  'x-content-type-options': 'nosniff', // content-type と違う種類として解釈させない
+  'content-security-policy': "frame-ancestors 'none'", // 他のページに埋め込ませない
+  'referrer-policy': 'no-referrer',
 };
 
 createServer(async (req, res) => {
@@ -31,7 +39,7 @@ createServer(async (req, res) => {
   }
   try {
     const body = await readFile(file);
-    res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
+    res.writeHead(200, { ...headers, 'content-type': types[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
     res.end(body);
   } catch {
     res.writeHead(404).end('not found');

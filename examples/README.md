@@ -22,6 +22,15 @@ pnpm demo
 
 Then open `http://127.0.0.1:8571/examples/` in Chrome or Edge, press **connect**, and press 実行 (run) under any example. The output of `console.log` appears below the code. The page's labels are in Japanese.
 
+Each example is shown in an editor, so you can change the code before running it:
+
+- 実行 (run) runs the code as it is in the editor at that moment. Inside the editor, ⌘+Enter (Ctrl+Enter on Windows) does the same.
+- 元に戻す (reset) puts the original code back. An example you have changed is marked 編集済み (edited).
+- Your changes are not saved. Reloading the page restores every example.
+- Tab indents. To leave the editor with the keyboard, press Esc and then Tab.
+
+The code you type runs in the page itself, with access to the connected device. The page blocks requests to other sites, scripts from other sites and `eval`, but do not paste code whose origin you do not know.
+
 The files import the library as `'kubi-sdk'`, as your application would. Inside this repository, `index.html` maps that name to the built package (`packages/js/dist`).
 
 ## Files

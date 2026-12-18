@@ -471,7 +471,7 @@ Recover from a lost link in **one place, `onConnectionChange`**, not at every ca
 
 ## What this version has been verified on
 
-**1.0.0**
+**1.0.1**
 
 - About 180 automated scenarios run against a simulated device. Every example in this README and in the API reference is one of them. The simulated servo reproduces two measured behaviors of the device: a speed takes effect at the next goal write, and the neck accelerates and decelerates at a fixed rate.
 - Measured on one Kubi 2.0 unit (firmware 1.1.1) with a Bluetooth tool, outside the library: a speed takes effect at the next goal write; about seven position requests per second for a minute without a lost answer.

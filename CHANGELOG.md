@@ -4,6 +4,15 @@ All notable changes to `kubi-sdk` are recorded here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-18
+
+The library itself is unchanged from 1.0.0. This release updates the sample page in the repository.
+
+### Changed
+
+- `examples/`: each sample on the page is now an editor. Change the code and press 実行 (run), or Ctrl/Cmd+Enter, to execute it against the connected device; 元に戻す (reset) restores the original. Edits are not saved
+- `examples/`: the page carries a Content Security Policy, and the local server (`pnpm demo`) sends `X-Content-Type-Options`, `frame-ancestors 'none'` and `Referrer-Policy`
+
 ## [1.0.0] - 2026-11-17
 
 First release.

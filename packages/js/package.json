@@ -1,6 +1,6 @@
 {
   "name": "kubi-sdk",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Control the Kubi 2.0 tablet stand (two-axis pan/tilt) over Web Bluetooth: connect, move the neck, read its position and device status.",
   "license": "MIT",
   "repository": {
